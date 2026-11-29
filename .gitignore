@@ -12,3 +12,7 @@ docs/evidence/raw/
 database/certs/*.key
 database/certs/*.pem
 database/certs/*.crt
+
+# Local video-production environment
+.venv/
+__pycache__/
