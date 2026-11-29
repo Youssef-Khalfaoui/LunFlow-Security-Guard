@@ -1,0 +1,55 @@
+name: lunflow-securedata-app
+
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: lunflow-securedata-mongo
+    restart: unless-stopped
+    # --auth + --tlsMode requireTLS: every connection must use TLS + SCRAM-SHA-256.
+    command:
+      - "mongod"
+      - "--auth"
+      - "--bind_ip_all"
+      - "--setParameter"
+      - "authenticationMechanisms=SCRAM-SHA-256"
+      - "--tlsMode"
+      - "requireTLS"
+      - "--tlsCertificateKeyFile"
+      - "/etc/mongo-certs/mongodb.pem"
+      - "--tlsCAFile"
+      - "/etc/mongo-certs/ca.crt"
+      - "--tlsAllowConnectionsWithoutCertificates"
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27018}:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
+      MONGO_DB: ${MONGO_DB:-lunflow_securedata}
+      AUDIT_RETENTION_DAYS: ${AUDIT_RETENTION_DAYS:-365}
+      LF_DBA_PASSWORD: ${LF_DBA_PASSWORD:?}
+      LF_APP_ADMIN_PASSWORD: ${LF_APP_ADMIN_PASSWORD:?}
+      LF_AUTH_SERVICE_PASSWORD: ${LF_AUTH_SERVICE_PASSWORD:?}
+      LF_AUDIT_WRITER_PASSWORD: ${LF_AUDIT_WRITER_PASSWORD:?}
+      LF_HR_MANAGER_PASSWORD: ${LF_HR_MANAGER_PASSWORD:?}
+      LF_HR_AGENT_PASSWORD: ${LF_HR_AGENT_PASSWORD:?}
+      LF_FINANCE_MANAGER_PASSWORD: ${LF_FINANCE_MANAGER_PASSWORD:?}
+      LF_ACCOUNTANT_PASSWORD: ${LF_ACCOUNTANT_PASSWORD:?}
+      LF_LOGISTICS_PASSWORD: ${LF_LOGISTICS_PASSWORD:?}
+      LF_PRODUCTION_PASSWORD: ${LF_PRODUCTION_PASSWORD:?}
+      LF_AUDITOR_PASSWORD: ${LF_AUDITOR_PASSWORD:?}
+      LF_SELF_SERVICE_PASSWORD: ${LF_SELF_SERVICE_PASSWORD:?}
+      LF_INTRUDER_PASSWORD: ${LF_INTRUDER_PASSWORD:?}
+    volumes:
+      - mongo_data:/data/db
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+      - ./database:/lunflow-db:ro
+      - ./database/certs:/etc/mongo-certs:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--tls", "--tlsCAFile", "/etc/mongo-certs/ca.crt", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  mongo_data:

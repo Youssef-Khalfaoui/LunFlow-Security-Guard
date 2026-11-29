@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rapport — Lunflow SecureData — Youssef Khalfaoui (3BD1)</title>
+  <style>
+    :root {
+      --navy: #1b2a4a;
+      --blue: #2563eb;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --bg-light: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', 'Calibri', Arial, sans-serif;
+      color: var(--text);
+      background: #e5e7eb;
+      margin: 0;
+      padding: 20px 0 50px;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .toolbar {
+      position: fixed;
+      top: 14px;
+      right: 18px;
+      z-index: 100;
+    }
+    .toolbar button {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .paper {
+      width: 210mm;
+      max-width: 96vw;
+      margin: 0 auto;
+      background: #ffffff;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+      padding: 18mm 18mm;
+    }
+
+    .cover {
+      min-height: 252mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      border: 1.5px solid var(--navy);
+      padding: 18mm 14mm;
+      margin-bottom: 14mm;
+      page-break-after: always;
+    }
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      text-align: left;
+    }
+    .cover-logo { height: 42px; object-fit: contain; }
+    .cover-title-box {
+      margin: 28px 0;
+      padding: 20px 14px;
+      border-top: 3px solid var(--navy);
+      border-bottom: 3px solid var(--navy);
+      background: var(--bg-light);
+    }
+    .cover-module {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .cover h1 { font-size: 24px; color: var(--navy); margin: 0 0 8px; line-height: 1.25; }
+    .cover-sub { font-size: 14.5px; color: var(--muted); margin: 0; }
+    .cover-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      text-align: left;
+      font-size: 13.5px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .cover-footer {
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    h2 {
+      font-size: 17.5px;
+      color: var(--navy);
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 4px;
+      margin-top: 24px;
+      margin-bottom: 10px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 14.5px;
+      color: #1e40af;
+      margin-top: 16px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 9px; }
+    ul { margin: 0 0 10px; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin: 10px 0 16px;
+      font-size: 11.2px;
+      line-height: 1.38;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th {
+      background: var(--navy);
+      color: #ffffff;
+      text-align: left;
+      padding: 5.5px 7px;
+      font-weight: 600;
+    }
+    td {
+      border: 1px solid var(--border);
+      padding: 5px 7px;
+      vertical-align: top;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+    td code, th code {
+      font-size: 10.4px;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    tr:nth-child(even) td { background: #f9fafb; }
+
+    code {
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    pre {
+      background: #111827;
+      color: #f3f4f6;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: 'Consolas', monospace;
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 12px;
+    }
+    pre code { background: transparent; color: inherit; padding: 0; }
+
+    figure {
+      margin: 12px 0 16px;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    figure img {
+      max-width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+    }
+    figcaption {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .fig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0 16px;
+      page-break-inside: avoid;
+    }
+    .fig-grid figure { margin: 0; }
+
+    .badge-pass {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .page-break { page-break-before: always; }
+
+    @page { size: A4; margin: 12mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none; }
+      .paper { width: 100%; max-width: none; box-shadow: none; padding: 0; }
+      .cover { min-height: 262mm; margin-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" onclick="window.print()">Imprimer / PDF</button>
+  </div>
+
+  <div class="paper">
+
+    <!-- PAGE DE GARDE -->
+    <div class="cover">
+      <div class="cover-top">
+        <div>
+          <strong>Classe :</strong> 3BD1<br />
+          <strong>Module :</strong> Sécurité et contrôle d'accès au Big Data
+        </div>
+        <img src="./assets/lunflow-official/lunflow-logo.png" alt="Logo Lunflow" class="cover-logo" />
+      </div>
+
+      <div class="cover-title-box">
+        <div class="cover-module">Rapport de Projet — Sécurité Big Data</div>
+        <h1>Lunflow SecureData : Contrôle d'accès avec MongoDB RBAC</h1>
+        <p class="cover-sub">Étude de cas simulée inspirée de Lunflow (Lunar TC, Sfax)</p>
+      </div>
+
+      <div class="cover-meta">
+        <div>
+          <strong>Étudiant :</strong> Youssef Khalfaoui<br />
+          <strong>Classe :</strong> 3BD1
+        </div>
+        <div>
+          <strong>Stack :</strong> MongoDB 7, Express, React 19, Docker<br />
+          <strong>Année :</strong> 2025 – 2026
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        Rapport de vérification et d'implémentation — Données 100 % synthétiques
+      </div>
+    </div>
+
+    <!-- 1. CONTEXTE -->
+    <h2>1. Contexte et objectif</h2>
+    <p>
+      Ce projet porte sur la sécurisation d'une base MongoDB partagée par plusieurs départements, inspirée de la plateforme tunisienne <strong>Lunflow</strong> (éditée par <strong>Lunar TC</strong> à Sfax pour la gestion <strong>GRH, Finance, Logistique, Production</strong> et <strong>Qualité/Sécurité</strong>).
+    </p>
+    <p>
+      L'objectif est d'empêcher tout accès non autorisé entre départements (ex. Finance lisant la paie, Auditeur supprimant une facture, employé lisant le dossier d'un collègue) en appliquant le <strong>RBAC natif MongoDB</strong> et un <strong>RBAC applicatif</strong> côté serveur.
+    </p>
+
+    <!-- 2. ARCHITECTURE -->
+    <h2>2. Architecture réalisée</h2>
+    <ul>
+      <li><strong>Base de données (Couche 1) :</strong> MongoDB 7.0 dans Docker avec <code>--auth</code>, <code>SCRAM-SHA-256</code> et <strong>TLS obligatoire (<code>--tlsMode requireTLS</code>)</strong>, 19 collections validées par <code>$jsonSchema</code>, 1 vue <code>employees_directory</code> (sans salaire), 11 rôles personnalisés et 12 comptes DB distincts.</li>
+      <li><strong>Backend Express (Couche 2) :</strong> authentification JWT, middlewares de permissions, contrôle de propriété (<code>checkOwnership</code>), un pool MongoDB séparé par rôle, et journal d'audit <em>append-only</em> (<code>lf_audit_writer</code> en <code>insert</code> uniquement).</li>
+      <li><strong>Frontend :</strong> React 19 + Vite + Meta Astryx (<code>@astryxdesign/core</code>) + Recharts.</li>
+    </ul>
+
+    <!-- 3. ROLES MONGODB -->
+    <h2>3. Matrice des rôles et identités MongoDB</h2>
+    <p>Chaque rôle applicatif est mappé côté serveur à son propre utilisateur MongoDB en moindre privilège (jamais de compte <code>root</code> ou <code>readWrite</code> dans l'application).</p>
+    <table>
+      <colgroup>
+        <col style="width: 19%;" />
+        <col style="width: 19%;" />
+        <col style="width: 21%;" />
+        <col style="width: 41%;" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Rôle App</th>
+          <th>User MongoDB</th>
+          <th>Rôle MongoDB</th>
+          <th>Droits natifs principaux</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>SUPER_ADMIN</code></td><td><code>lf_app_admin</code></td><td><code>appAdminRole</code></td><td><code>app_users</code>, <code>roles</code>, <code>security_events</code>, <code>viewRole/User</code> (0 donnée métier)</td></tr>
+        <tr><td><code>HR_MANAGER</code></td><td><code>lf_hr_manager</code></td><td><code>hrManagerRole</code></td><td><code>employees</code> (F/I/U/R), <code>contracts</code>, <code>payroll</code>, <code>attendance</code> (F)</td></tr>
+        <tr><td><code>HR_AGENT</code></td><td><code>lf_hr_agent</code></td><td><code>hrAgentRole</code></td><td><code>employees</code> (F/I/U), <code>attendance</code>, <code>contracts</code> (F) — pas de <code>payroll</code></td></tr>
+        <tr><td><code>FINANCE_MANAGER</code></td><td><code>lf_finance_manager</code></td><td><code>financeManagerRole</code></td><td><code>invoices</code> (F/I/U/R), <code>budgets</code>, <code>expenses</code>, <code>transactions</code> (F)</td></tr>
+        <tr><td><code>ACCOUNTANT</code></td><td><code>lf_accountant</code></td><td><code>accountantRole</code></td><td><code>invoices</code> (F/I/U), <code>expenses</code> (F/I), <code>transactions</code> (F) — pas de <code>budgets</code></td></tr>
+        <tr><td><code>LOGISTICS_MANAGER</code></td><td><code>lf_logistics</code></td><td><code>logisticsRole</code></td><td><code>suppliers</code>, <code>inventory</code>, <code>stock_movements</code>, <code>purchase_orders</code>, <code>deliveries</code></td></tr>
+        <tr><td><code>PRODUCTION_MANAGER</code></td><td><code>lf_production</code></td><td><code>productionRole</code></td><td><code>production_orders</code>, <code>machines</code> (F), <code>production_reports</code> (F/I)</td></tr>
+        <tr><td><code>AUDITOR</code></td><td><code>lf_auditor</code></td><td><code>auditorRole</code></td><td><code>find</code> uniquement (Finance/Log/Prod + vue <code>employees_directory</code> + audit)</td></tr>
+        <tr><td><code>EMPLOYEE</code></td><td><code>lf_self_service</code></td><td><code>employeeSelfServiceRole</code></td><td><code>find</code> sur vue annuaire, <code>attendance</code>, <code>payroll</code> (filtré par <code>checkOwnership</code>)</td></tr>
+        <tr><td><em>Audit Logger</em></td><td><code>lf_audit_writer</code></td><td><code>auditWriterRole</code></td><td><code>insert</code> uniquement sur <code>security_events</code></td></tr>
+        <tr><td><em>Test négatif</em></td><td><code>lf_intruder</code></td><td><em>Aucun</em></td><td>Authentifié mais 0 privilège</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 4. ALGORITHMES DE SECURITE -->
+    <h2>4. Algorithmes et mesures de sécurité utilisés</h2>
+    <table>
+      <colgroup>
+        <col style="width: 24%;" />
+        <col style="width: 26%;" />
+        <col style="width: 50%;" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Protection</th>
+          <th>Algorithme / Outil</th>
+          <th>Utilisation dans le backend</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Mots de passe</strong></td><td><code>bcrypt</code> (coût 12)</td><td>Hachage salé des comptes <code>app_users</code> (jamais en clair).</td></tr>
+        <tr><td><strong>Auth &amp; Transit DB</strong></td><td><code>SCRAM-SHA-256</code> + <code>TLS 1.3</code> (<strong>RSA-2048</strong> &amp; <strong>AES-256-GCM</strong>)</td><td>Imposés par <code>mongod --auth --tlsMode requireTLS</code> : certificats X.509 signés <strong>RSA-2048 / SHA-256</strong> pour le handshake et chiffrement symétrique <strong>AES-256-GCM</strong> du trafic réseau.</td></tr>
+        <tr><td><strong>Sessions</strong></td><td><code>JWT HS256</code> + <code>tokenVersion</code></td><td>Cookie <code>httpOnly</code> + <code>SameSite=Strict</code>, expiration 1 h, révocation immédiate au logout.</td></tr>
+        <tr><td><strong>CSRF</strong></td><td>Double-Submit (CSPRNG)</td><td>Jeton aléatoire <code>crypto.randomBytes(24)</code> vérifié dans <code>X-CSRF-Token</code>.</td></tr>
+        <tr><td><strong>Injections &amp; champs</strong></td><td>Sanitisation + <code>Zod .strict()</code></td><td>Rejet des opérateurs <code>$</code> / <code>.</code> et des champs non autorisés (anti mass-assignment).</td></tr>
+        <tr><td><strong>Brute-force &amp; HTTP</strong></td><td>Lockout + <code>rate-limit</code> + <code>helmet</code></td><td>Blocage après 5 échecs (15 min) + en-têtes de sécurité HTTP.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 5. VERIFICATION BACKEND & MONGODB -->
+    <div class="page-break"></div>
+    <h2>5. Vérification du Backend et de MongoDB (Terminal)</h2>
+
+    <h3>5.1 Conteneur Docker MongoDB et API Express</h3>
+    <p>MongoDB 7.0 tourne en mode authentifié sur le port <code>27018</code> et l'API Express répond sur le port <code>4001</code>.</p>
+    <figure>
+      <img src="./evidence/backend/b1-docker-health.png" alt="Docker MongoDB et API health" />
+      <figcaption>Figure 1 — État du conteneur MongoDB 7.0 (healthy) et test de santé de l'API.</figcaption>
+    </figure>
+
+    <h3>5.2 Inspection des utilisateurs SCRAM-SHA-256 (<code>lf_dba</code>)</h3>
+    <p>Connexion avec le compte DBA <code>lf_dba</code> : les 12 identités utilisent <code>SCRAM-SHA-256</code> et le DBA lui-même n'est pas autorisé sur la base <code>admin</code>.</p>
+    <figure>
+      <img src="./evidence/backend/b2-dba-inspect.png" alt="Inspection DBA" />
+      <figcaption>Figure 2 — Liste des 12 comptes MongoDB SCRAM-SHA-256 via <code>mongosh</code>.</figcaption>
+    </figure>
+
+    <h3>5.3 Tests RBAC natifs MongoDB (54 / 54 PASS)</h3>
+    <p>Exécution directe via <code>mongosh</code> : chaque opération non autorisée est rejetée par MongoDB (<code>code 13 Unauthorized</code> ou <code>code 18 AuthenticationFailed</code>).</p>
+    <figure>
+      <img src="./evidence/backend/b3-native-rbac-part1.jpg" alt="Tests natifs M01 à M40" />
+      <figcaption>Figure 3 — Tests RBAC natifs MongoDB (M01 à M40).</figcaption>
+    </figure>
+    <figure>
+      <img src="./evidence/backend/b3-native-rbac-part2.jpg" alt="Tests natifs M10 à M54" />
+      <figcaption>Figure 4 — Fin des tests natifs (M41 à M54) : TOTAL 54 | PASS 54 | FAIL 0.</figcaption>
+    </figure>
+
+    <h3>5.4 Gestion des rôles par le DBA</h3>
+    <p>Vérification de la liste des 11 rôles personnalisés et du cycle complet (création, attribution, extension, révocation et suppression d'un rôle temporaire).</p>
+    <div class="fig-grid">
+      <figure>
+        <img src="./evidence/backend/b4-roles-list.png" alt="Liste des 11 rôles" />
+        <figcaption>Figure 5 — Les 11 rôles personnalisés et <code>hrAgentRole</code>.</figcaption>
+      </figure>
+      <figure>
+        <img src="./evidence/backend/b4-dba-lifecycle.png" alt="Cycle de vie DBA" />
+        <figcaption>Figure 6 — Cycle <code>createRole → grant → revoke → dropRole</code>.</figcaption>
+      </figure>
+    </div>
+
+    <h3>5.5 Tests automatisés Backend (Jest + Supertest — 28 / 28 PASS)</h3>
+    <p>Validation des routes API : authentification, JWT expiré/révoqué, CSRF, injection NoSQL, scénarios S1 à S7, ajout/suppression d'employé et audit.</p>
+    <figure>
+      <img src="./evidence/backend/b5-jest-api-tests.jpg" alt="Jest Supertest 28 PASS" />
+      <figcaption>Figure 7 — Résultat de <code>npm test</code> : 4 suites, 28/28 tests PASS (5,42 s).</figcaption>
+    </figure>
+
+    <!-- 6. VERIFICATION FRONTEND PLAYWRIGHT -->
+    <div class="page-break"></div>
+    <h2>6. Vérification du Frontend (Playwright — Mode Sombre)</h2>
+    <p>Toutes les pages ont été testées automatiquement avec <strong>Playwright</strong> en se connectant avec chaque rôle métier.</p>
+
+    <h3>6.1 Connexion et module RH (Scénario 1)</h3>
+    <figure>
+      <img src="./evidence/screenshots/01-login-page.png" alt="Page de connexion" />
+      <figcaption>Figure 8 — Page de connexion Lunflow SecureData avec comptes de démonstration.</figcaption>
+    </figure>
+    <div class="fig-grid">
+      <figure>
+        <img src="./evidence/screenshots/02-hr-agent-employees-masked.png" alt="HR Agent salaires masqués" />
+        <figcaption>Figure 9 — <strong>HR Agent</strong> : salaires masqués côté serveur.</figcaption>
+      </figure>
+      <figure>
+        <img src="./evidence/screenshots/03-hr-agent-access-denied-finance.png" alt="HR Agent refusé Finance" />
+        <figcaption>Figure 10 — <strong>HR Agent</strong> bloqué sur Finance (HTTP 403).</figcaption>
+      </figure>
+    </div>
+    <div class="fig-grid">
+      <figure>
+        <img src="./evidence/screenshots/04-hr-manager-employees-full.png" alt="HR Manager employés" />
+        <figcaption>Figure 11 — <strong>HR Manager</strong> : salaires + Add / Edit / Remove.</figcaption>
+      </figure>
+      <figure>
+        <img src="./evidence/screenshots/05-hr-manager-payroll.png" alt="HR Manager paie" />
+        <figcaption>Figure 12 — <strong>HR Manager</strong> : accès au module Paie.</figcaption>
+      </figure>
+    </div>
+
+    <h3>6.2 Finance, Logistique et Production (Scénarios 2, 3 et 4)</h3>
+    <div class="fig-grid">
+      <figure>
+        <img src="./evidence/screenshots/06-accountant-invoices.png" alt="Accountant factures" />
+        <figcaption>Figure 13 — <strong>Accountant</strong> : factures (sans approbation/suppression).</figcaption>
+      </figure>
+      <figure>
+        <img src="./evidence/screenshots/07-finance-manager-budgets.png" alt="Finance Manager budgets" />
+        <figcaption>Figure 14 — <strong>Finance Manager</strong> : budgets annuels.</figcaption>
+      </figure>
+    </div>
+    <div class="fig-grid">
+      <figure>
+        <img src="./evidence/screenshots/08-logistics-inventory.png" alt="Logistics inventaire" />
+        <figcaption>Figure 15 — <strong>Logistics Manager</strong> : gestion de l'inventaire.</figcaption>
+      </figure>
+      <figure>
+        <img src="./evidence/screenshots/09-production-orders.png" alt="Production ordres" />
+        <figcaption>Figure 16 — <strong>Production Manager</strong> : ordres de fabrication.</figcaption>
+      </figure>
+    </div>
+
+    <h3>6.3 Propriété Employé et Auditeur Lecture Seule (Scénarios 6 et 7)</h3>
+    <div class="fig-grid">
+      <figure>
+        <img src="./evidence/screenshots/10-employee-self-service-own.png" alt="EMP014 espace perso" />
+        <figcaption>Figure 17 — <strong>EMP014</strong> : consultation de son propre dossier.</figcaption>
+      </figure>
+      <figure>
+        <img src="./evidence/screenshots/11-employee-idor-blocked.png" alt="EMP014 refusé sur EMP015" />
+        <figcaption>Figure 18 — <strong>EMP014</strong> bloqué sur <code>EMP015</code> (403 IDOR).</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <img src="./evidence/screenshots/12-auditor-dashboard-probe-denied.png" alt="Auditeur refusé sur suppression" />
+      <figcaption>Figure 19 — <strong>Auditor</strong> : tentative de <code>DELETE INV001</code> rejetée (HTTP 403).</figcaption>
+    </figure>
+
+    <h3>6.4 Supervision Sécurité, Audit et Statut MongoDB</h3>
+    <figure>
+      <img src="./evidence/screenshots/13-admin-security-monitoring.png" alt="Security Monitoring" />
+      <figcaption>Figure 20 — Tableau de bord <strong>Security Monitoring</strong> (statistiques et tentatives refusées).</figcaption>
+    </figure>
+    <div class="fig-grid">
+      <figure>
+        <img src="./evidence/screenshots/14-admin-audit-logs.png" alt="Audit Logs" />
+        <figcaption>Figure 21 — Journaux d'audit (<code>security_events</code>).</figcaption>
+      </figure>
+      <figure>
+        <img src="./evidence/screenshots/15-admin-users.png" alt="Application Users" />
+        <figcaption>Figure 22 — Gestion des comptes applicatifs.</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <img src="./evidence/screenshots/16-admin-db-security.png" alt="MongoDB RBAC Status" />
+      <figcaption>Figure 23 — Statut <strong>MongoDB RBAC</strong> lu en direct depuis la base.</figcaption>
+    </figure>
+
+    <!-- 7. RESUME DES TESTS -->
+    <div class="page-break"></div>
+    <h2>7. Bilan des tests et conclusion</h2>
+    <table>
+      <colgroup>
+        <col style="width: 11%;" />
+        <col style="width: 18%;" />
+        <col style="width: 28%;" />
+        <col style="width: 16%;" />
+        <col style="width: 18%;" />
+        <col style="width: 9%;" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Test</th>
+          <th>Rôle / Identité</th>
+          <th>Opération</th>
+          <th>Attendu</th>
+          <th>Réel</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>S1-T01</td><td>HR Agent</td><td>Lire employés</td><td>OK sans salaire</td><td>HTTP 200 masqué</td><td><span class="badge-pass">PASS</span></td></tr>
+        <tr><td>S1-T02</td><td>HR Agent</td><td>Lire paie / Finance</td><td>Refus</td><td>HTTP 403</td><td><span class="badge-pass">PASS</span></td></tr>
+        <tr><td>S1-T05</td><td>HR Mgr / Agent</td><td>Supprimer employé</td><td>Mgr OK / Agent 403</td><td>200 / 403</td><td><span class="badge-pass">PASS</span></td></tr>
+        <tr><td>S2-T06</td><td>Accountant</td><td>Créer vs Approuver facture</td><td>Créer OK / App. 403</td><td>201 / 403</td><td><span class="badge-pass">PASS</span></td></tr>
+        <tr><td>S3 / S4</td><td>Prod / Accountant</td><td>Modifier fournisseur / OF</td><td>Refus</td><td>HTTP 403</td><td><span class="badge-pass">PASS</span></td></tr>
+        <tr><td>S6-T10</td><td>EMP014</td><td>Lire paie de EMP015</td><td>Refus (IDOR)</td><td>HTTP 403</td><td><span class="badge-pass">PASS</span></td></tr>
+        <tr><td>S7-T11</td><td>Auditor</td><td>Supprimer <code>INV001</code></td><td>Refus</td><td>HTTP 403</td><td><span class="badge-pass">PASS</span></td></tr>
+        <tr><td>AUTH</td><td>Anonyme / Users</td><td>NoSQL inj., CSRF, JWT révoqué</td><td>Refus</td><td>400 / 403 / 401</td><td><span class="badge-pass">PASS</span></td></tr>
+        <tr><td>M01–M54</td><td>12 users MongoDB</td><td>Tests natifs <code>mongosh</code></td><td>54 PASS</td><td>54 PASS / 0 FAIL</td><td><span class="badge-pass">PASS</span></td></tr>
+        <tr><td>Jest</td><td>API + Driver</td><td><code>npm test</code> (4 suites)</td><td>28 PASS</td><td>28 PASS / 0 FAIL</td><td><span class="badge-pass">PASS</span></td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      <strong>Remarque architecturale :</strong> le chiffrement réseau <strong>TLS</strong> (<code>--tlsMode requireTLS</code> avec CA locale) est désormais activé et vérifié sur toutes les connexions MongoDB. La seule limite intrinsèque au RBAC standard de MongoDB reste sa granularité par collection, compensée côté serveur par notre middleware <code>checkOwnership</code> (scénario 6) et la vue <code>employees_directory</code>.
+    </p>
+    <p>
+      <strong>Conclusion :</strong> tous les contrôles de sécurité (MongoDB natif + API Express + audit <em>append-only</em>) ont été vérifiés par <strong>82 tests automatisés</strong> et <strong>16 captures Playwright</strong>, prouvant le cloisonnement réel des données de Lunflow SecureData.
+    </p>
+
+  </div>
+</body>
+</html>

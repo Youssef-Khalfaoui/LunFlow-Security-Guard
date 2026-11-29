@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+coverage/
+*.log
+.DS_Store
+.vite/
+backups/
+docs/evidence/raw/
+database/certs/*.key
+database/certs/*.pem
+database/certs/*.crt
