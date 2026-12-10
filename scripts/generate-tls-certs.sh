@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Generates a local CA and MongoDB server TLS certificate for Lunflow SecureData.
-# Private keys are git-ignored. Run before `docker compose up`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CERT_DIR="database/certs"
@@ -11,13 +9,11 @@ if [[ -f "$CERT_DIR/mongodb.pem" && -f "$CERT_DIR/ca.crt" && "${1:-}" != "--forc
   exit 0
 fi
 
-# 1. Local Root CA
 openssl genrsa -out "$CERT_DIR/ca.key" 2048 2>/dev/null
 openssl req -x509 -new -nodes -key "$CERT_DIR/ca.key" -sha256 -days 365 \
   -subj "/C=TN/ST=Sfax/O=Lunflow SecureData Academic/CN=Lunflow-Local-CA" \
   -out "$CERT_DIR/ca.crt" 2>/dev/null
 
-# 2. MongoDB Server Cert with SAN (localhost, 127.0.0.1, container name)
 cat > "$CERT_DIR/server.ext" << 'EOF'
 authorityKeyIdentifier=keyid,issuer
 basicConstraints=CA:FALSE

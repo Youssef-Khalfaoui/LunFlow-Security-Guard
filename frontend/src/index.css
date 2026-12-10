@@ -9,7 +9,6 @@
 @import '@astryxdesign/core/tailwind-theme.css';
 @import 'tailwindcss/utilities.css' layer(utilities);
 
-/* Lunflow SecureData enterprise polish over Astryx neutral tokens */
 :root {
   --lf-navy: #0f172a;
   --lf-navy-soft: #1e293b;

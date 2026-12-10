@@ -1,8 +1,3 @@
-// =============================================================================
-// Lunflow SecureData — MongoDB database users (db.createUser)
-// Passwords come exclusively from environment variables (.env, never committed).
-// Mechanism: SCRAM-SHA-256. Idempotent: createUser or updateUser.
-// =============================================================================
 const DB_NAME = process.env.MONGO_DB || 'lunflow_securedata';
 const target = db.getSiblingDB(DB_NAME);
 const admin = db.getSiblingDB('admin');
@@ -13,7 +8,6 @@ function secret(name) {
   return v;
 }
 
-// [username, envVar, roles, authDb]
 const users = [
   ['lf_auth_service', 'LF_AUTH_SERVICE_PASSWORD', ['authServiceRole']],
   ['lf_audit_writer', 'LF_AUDIT_WRITER_PASSWORD', ['auditWriterRole']],
@@ -26,7 +20,7 @@ const users = [
   ['lf_production', 'LF_PRODUCTION_PASSWORD', ['productionRole']],
   ['lf_auditor', 'LF_AUDITOR_PASSWORD', ['auditorRole']],
   ['lf_self_service', 'LF_SELF_SERVICE_PASSWORD', ['employeeSelfServiceRole']],
-  // Negative-test identity: authenticates successfully but has NO privilege.
+
   ['lf_intruder', 'LF_INTRUDER_PASSWORD', []],
 ];
 
@@ -42,7 +36,6 @@ for (const [user, envVar, roleNames] of users) {
   }
 }
 
-// Human DBA account, authenticated against the admin database.
 const dbaPwd = secret('LF_DBA_PASSWORD');
 if (admin.getUser('lf_dba')) {
   admin.updateUser('lf_dba', { pwd: dbaPwd, roles: [{ role: 'lunflowDbaRole', db: 'admin' }], mechanisms: ['SCRAM-SHA-256'] });

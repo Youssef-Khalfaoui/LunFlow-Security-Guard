@@ -5,7 +5,6 @@ services:
     image: mongo:7.0
     container_name: lunflow-securedata-mongo
     restart: unless-stopped
-    # --auth + --tlsMode requireTLS: every connection must use TLS + SCRAM-SHA-256.
     command:
       - "mongod"
       - "--auth"

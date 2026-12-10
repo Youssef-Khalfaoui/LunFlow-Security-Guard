@@ -24,9 +24,6 @@ function genId(prefix) {
   return `${prefix}${crypto.randomInt(10000, 99999)}`;
 }
 
-// ---- Employees --------------------------------------------------------------
-// Note: AUDITOR reads the MongoDB `employees_directory` view (no salary);
-// HR_AGENT reads `employees` with salary projected out; HR_MANAGER sees all fields.
 router.get('/employees', async (req, res, next) => {
   try {
     const canReadFull = hasPermission(req.user.role, P.EMPLOYEES_READ);
@@ -130,7 +127,7 @@ router.put(
     try {
       const canEditSensitive = hasPermission(req.user.role, P.EMPLOYEES_UPDATE_SENSITIVE);
       const schema = canEditSensitive ? updateEmployeeFullSchema : updateEmployeeBasicSchema;
-      // Reject sensitive field tampering explicitly with 403 for HR_AGENT
+
       if (!canEditSensitive && ('salary' in req.body || 'status' in req.body || 'position' in req.body)) {
         return res.status(403).json({
           error: 'ACCESS_DENIED',
@@ -169,7 +166,6 @@ router.delete(
   }
 );
 
-// ---- Contracts --------------------------------------------------------------
 router.get('/contracts', authorizePermission(P.CONTRACTS_READ, 'contracts'), async (req, res, next) => {
   try {
     const canSeeSalary = hasPermission(req.user.role, P.EMPLOYEES_READ_SENSITIVE);
@@ -234,7 +230,6 @@ router.put(
   }
 );
 
-// ---- Attendance -------------------------------------------------------------
 router.get('/attendance', authorizePermission(P.ATTENDANCE_READ, 'attendance'), async (req, res, next) => {
   try {
     const filter = {};
@@ -298,7 +293,6 @@ router.put(
   }
 );
 
-// ---- Payroll (HR_MANAGER only) ----------------------------------------------
 router.get('/payroll', authorizePermission(P.PAYROLL_READ, 'payroll'), async (req, res, next) => {
   try {
     const filter = {};
@@ -380,7 +374,6 @@ router.put(
   }
 );
 
-// ---- HR Reports -------------------------------------------------------------
 router.get('/reports/summary', authorizePermission(P.HR_REPORTS, 'employees'), async (req, res, next) => {
   try {
     const byDepartment = await req.db.collection('employees').aggregate([

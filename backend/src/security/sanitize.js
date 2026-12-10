@@ -1,9 +1,5 @@
 'use strict';
-/**
- * MongoDB NoSQL injection protection & safe input helpers.
- * Strips keys starting with '$' or containing '.' from user-supplied payloads,
- * query strings and route params.
- */
+
 function hasDangerousKeys(obj) {
   if (!obj || typeof obj !== 'object') return false;
   if (Array.isArray(obj)) return obj.some(hasDangerousKeys);

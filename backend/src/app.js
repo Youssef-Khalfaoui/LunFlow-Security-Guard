@@ -42,15 +42,12 @@ function createApp() {
   });
   app.use('/api', apiLimiter);
 
-  // Public health probe (exposes no secrets or DB details)
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', service: 'lunflow-securedata-api' });
   });
 
-  // Auth routes (login is public; logout & me are protected inside authRoutes)
   app.use('/api/auth', authRoutes);
 
-  // All business & admin routes require authentication + CSRF check on mutations
   app.use('/api/dashboard', authenticateToken, dashboardRoutes);
   app.use('/api/hr', authenticateToken, csrfProtection, hrRoutes);
   app.use('/api/finance', authenticateToken, csrfProtection, financeRoutes);

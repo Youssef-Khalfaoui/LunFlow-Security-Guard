@@ -95,7 +95,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Grid (only shows cards returned by the user's authorized collections) */}
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
@@ -122,7 +121,7 @@ export default function DashboardPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Live RBAC Verification Panel */}
+
         <div className="lg:col-span-7">
           <Card padding={5} elevation="none">
             <div className="flex items-center justify-between gap-2">
@@ -176,7 +175,6 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        {/* Active Permissions Summary */}
         <div className="lg:col-span-5">
           <Card padding={5} elevation="none">
             <h2 className="text-base font-semibold text-primary">Active Session Security Context</h2>

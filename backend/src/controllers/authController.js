@@ -15,7 +15,7 @@ function setAuthCookies(res, token) {
     sameSite: 'strict',
     secure: config.cookieSecure,
     path: '/',
-    maxAge: 60 * 60 * 1000, // 1 hour
+    maxAge: 60 * 60 * 1000,
   };
   res.cookie(ACCESS_COOKIE, token, { ...base, httpOnly: true });
   res.cookie(CSRF_COOKIE, csrfToken, { ...base, httpOnly: false });
@@ -34,7 +34,6 @@ async function login(req, res, next) {
     const authDb = await getAuthDb();
     const account = await authDb.collection('app_users').findOne({ email: normalizedEmail });
 
-    // Constant-time-ish dummy comparison to reduce account enumeration timing
     if (!account) {
       await bcrypt.compare(password, '$2b$12$invalidhashinvalidhashinvalidhashinvalidhashinvalidha');
       await logSecurityEvent({
@@ -144,7 +143,7 @@ async function logout(req, res, next) {
   try {
     if (req.user) {
       const authDb = await getAuthDb();
-      // Increment tokenVersion so even a stolen token is immediately invalidated
+
       await authDb.collection('app_users').updateOne(
         { _id: req.user.id },
         { $inc: { tokenVersion: 1 }, $set: { updatedAt: new Date() } }

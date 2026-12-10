@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/auth/logout');
     } catch {
-      // ignore
+
     }
     setUser(null);
   };

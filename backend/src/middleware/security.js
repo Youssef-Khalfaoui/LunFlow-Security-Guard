@@ -1,16 +1,5 @@
 'use strict';
-/**
- * Central security middleware suite:
- * - authenticateToken : verifies JWT (httpOnly cookie or Bearer), reloads user
- *                       from MongoDB via lf_auth_service (never trusts client role),
- *                       verifies active status and tokenVersion, attaches req.user
- *                       and req.db (per-role MongoDB pool).
- * - csrfProtection    : double-submit cookie CSRF check for state-changing requests.
- * - authorizeRole     : role allow-list with audit logging.
- * - authorizePermission : fine-grained permission check with structured 403 + audit.
- * - checkOwnership    : enforces individual employee ownership for self-service.
- * - auditAction       : records successful sensitive operations via lf_audit_writer.
- */
+
 const jwt = require('jsonwebtoken');
 const config = require('../config/env');
 const { getAuthDb, getDbForRole, getIdentityForRole } = require('../config/mongoPools');
@@ -67,7 +56,6 @@ async function authenticateToken(req, res, next) {
     });
   }
 
-  // Always reload the user from MongoDB: never trust role/status inside the JWT alone
   try {
     const authDb = await getAuthDb();
     const account = await authDb.collection('app_users').findOne(
@@ -135,10 +123,6 @@ async function authenticateToken(req, res, next) {
   }
 }
 
-/**
- * Double-submit cookie CSRF protection for cookie-authenticated mutations.
- * Skipped for safe methods (GET, HEAD, OPTIONS) and for explicit Bearer API calls.
- */
 function csrfProtection(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   if (req.user?.authSource === 'bearer') return next();
@@ -208,20 +192,26 @@ function authorizePermission(permission, resourceOverride = null) {
   };
 }
 
-/**
- * Enforces individual record ownership for employee self-service routes.
- * Privileged roles listed in bypassPermissions (e.g. HR_MANAGER) may view
- * other employees' records; ordinary employees may only view their own.
- */
 function checkOwnership({ paramName = 'employeeId', bypassPermission = null } = {}) {
   return async (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({ error: 'UNAUTHENTICATED', message: 'Authentication required.' });
     }
+    const targetEmployeeId = req.params[paramName] || req.query[paramName];
     if (bypassPermission && hasPermission(req.user.role, bypassPermission)) {
+      if (!targetEmployeeId || targetEmployeeId === 'me') {
+        if (!req.user.employeeId) {
+          return res.status(403).json({
+            error: 'ACCESS_DENIED',
+            message: 'No employee record is linked to your account.',
+            requiredPermission: 'SELF_OWNERSHIP',
+            currentRole: req.user.role,
+          });
+        }
+        req.ownerEmployeeId = req.user.employeeId;
+      }
       return next();
     }
-    const targetEmployeeId = req.params[paramName] || req.query[paramName];
     if (!targetEmployeeId || targetEmployeeId === 'me') {
       if (!req.user.employeeId) {
         return res.status(403).json({
@@ -257,9 +247,6 @@ function checkOwnership({ paramName = 'employeeId', bypassPermission = null } = 
   };
 }
 
-/**
- * Records a security event once the response finishes with a 2xx status.
- */
 function auditAction(action, resource, getResourceId = (req) => req.params?.id || null) {
   return (req, res, next) => {
     res.on('finish', () => {

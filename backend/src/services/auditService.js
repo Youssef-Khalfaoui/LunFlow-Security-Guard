@@ -1,11 +1,5 @@
 'use strict';
-/**
- * Append-only security event logger.
- *
- * Uses the dedicated MongoDB identity `lf_audit_writer` which ONLY holds the
- * `insert` privilege on `security_events` (no find, no update, no remove).
- * Never logs passwords, JWT tokens, cookies or database credentials.
- */
+
 const { getAuditWriterDb } = require('../config/mongoPools');
 
 function getClientIp(req) {
@@ -47,7 +41,7 @@ async function logSecurityEvent({
     };
     await db.collection('security_events').insertOne(doc);
   } catch (err) {
-    // Do not crash business responses if logging fails, but report without secrets
+
     console.error('[AUDIT_ERROR]', err.message);
   }
 }

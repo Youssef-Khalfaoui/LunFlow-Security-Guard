@@ -1,11 +1,5 @@
 import axios from 'axios';
 
-/**
- * Centralized Axios client.
- * - Uses httpOnly JWT cookie (`withCredentials: true`) — never touches MongoDB
- *   credentials or stores raw JWTs in localStorage.
- * - Reads the `lf_csrf_token` cookie and sends `X-CSRF-Token` on mutations.
- */
 const api = axios.create({
   baseURL: '/api',
   withCredentials: true,

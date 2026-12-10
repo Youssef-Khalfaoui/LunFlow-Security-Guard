@@ -1,12 +1,5 @@
 'use strict';
-/**
- * Generates database/seed/02-app-users.js and 03-application-roles.js
- * - Demo account password hashes are produced with bcrypt (never stored in clear).
- * - application_roles is derived from src/security/permissions.js (single source of truth).
- *
- * Usage: node scripts/generate-db-seeds.js
- * The generated files are committed so a fresh `docker compose up` is reproducible.
- */
+
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');
@@ -16,7 +9,6 @@ const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'Lunflow@2026!';
 const ROUNDS = 12;
 const OUT = path.resolve(__dirname, '../../database/seed');
 
-// [id, email, role, employeeId, displayName, department, isActive]
 const accounts = [
   ['USR001', 'dba.admin@lunflow.test', 'SUPER_ADMIN', 'EMP001', 'Youssef Mansouri', 'ADMINISTRATION', true],
   ['USR002', 'hr.manager@lunflow.test', 'HR_MANAGER', 'EMP002', 'Salma Trabelsi', 'HR', true],

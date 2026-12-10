@@ -31,7 +31,6 @@ import StatCard from '../../components/StatCard';
 import DataTable from '../../components/DataTable';
 import AccessDeniedCard from '../../components/AccessDeniedCard';
 
-// ---- 1. Security Monitoring Dashboard ---------------------------------------
 export function SecurityMonitoringPage() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -133,7 +132,6 @@ export function SecurityMonitoringPage() {
   );
 }
 
-// ---- 2. Audit Logs with Filters ---------------------------------------------
 export function AuditLogsPage() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -199,7 +197,6 @@ export function AuditLogsPage() {
   );
 }
 
-// ---- 3. Application Users Management ----------------------------------------
 export function AppUsersPage() {
   const { hasPermission } = useAuth();
   const [rows, setRows] = useState([]);
@@ -304,7 +301,6 @@ export function AppUsersPage() {
   );
 }
 
-// ---- 4. Application RBAC Roles Reference ------------------------------------
 export function AppRolesPage() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -340,7 +336,6 @@ export function AppRolesPage() {
   );
 }
 
-// ---- 5. Live MongoDB RBAC Status (Layer 1 Inspection) -----------------------
 export function DbSecurityPage() {
   const [info, setInfo] = useState(null);
   const [loading, setLoading] = useState(true);

@@ -1,24 +1,14 @@
 'use strict';
-/**
- * SINGLE SOURCE OF TRUTH for application-level RBAC (layer 2).
- *
- * - ROLES: application roles, their department and the MongoDB identity the
- *   backend uses on their behalf (server-side mapping, never client supplied).
- * - Permissions are fine-grained codes checked by authorizePermission().
- *
- * The MongoDB native roles (layer 1, database/roles/create-roles.js) grant at
- * most the collection actions these permissions need — never more.
- */
 
 const P = Object.freeze({
-  // Administration
+
   USERS_READ: 'USERS_READ',
   USERS_MANAGE: 'USERS_MANAGE',
   ROLES_READ: 'ROLES_READ',
   ROLES_MANAGE: 'ROLES_MANAGE',
   AUDIT_READ: 'AUDIT_READ',
   DB_SECURITY_READ: 'DB_SECURITY_READ',
-  // HR
+
   EMPLOYEES_READ: 'EMPLOYEES_READ',
   EMPLOYEES_READ_SENSITIVE: 'EMPLOYEES_READ_SENSITIVE',
   EMPLOYEES_CREATE: 'EMPLOYEES_CREATE',
@@ -36,7 +26,7 @@ const P = Object.freeze({
   PAYROLL_CREATE: 'PAYROLL_CREATE',
   PAYROLL_UPDATE: 'PAYROLL_UPDATE',
   HR_REPORTS: 'HR_REPORTS',
-  // Finance
+
   INVOICES_READ: 'INVOICES_READ',
   INVOICES_CREATE: 'INVOICES_CREATE',
   INVOICES_UPDATE: 'INVOICES_UPDATE',
@@ -51,7 +41,7 @@ const P = Object.freeze({
   EXPENSES_CREATE: 'EXPENSES_CREATE',
   EXPENSES_UPDATE: 'EXPENSES_UPDATE',
   FINANCE_REPORTS: 'FINANCE_REPORTS',
-  // Logistics
+
   SUPPLIERS_READ: 'SUPPLIERS_READ',
   SUPPLIERS_CREATE: 'SUPPLIERS_CREATE',
   SUPPLIERS_UPDATE: 'SUPPLIERS_UPDATE',
@@ -69,14 +59,14 @@ const P = Object.freeze({
   DELIVERIES_CREATE: 'DELIVERIES_CREATE',
   DELIVERIES_UPDATE: 'DELIVERIES_UPDATE',
   LOGISTICS_REPORTS: 'LOGISTICS_REPORTS',
-  // Production
+
   PRODUCTION_ORDERS_READ: 'PRODUCTION_ORDERS_READ',
   PRODUCTION_ORDERS_CREATE: 'PRODUCTION_ORDERS_CREATE',
   PRODUCTION_ORDERS_UPDATE: 'PRODUCTION_ORDERS_UPDATE',
   MACHINES_READ: 'MACHINES_READ',
   PRODUCTION_REPORTS_READ: 'PRODUCTION_REPORTS_READ',
   PRODUCTION_REPORTS_CREATE: 'PRODUCTION_REPORTS_CREATE',
-  // Self-service
+
   SELF_PROFILE_READ: 'SELF_PROFILE_READ',
   SELF_ATTENDANCE_READ: 'SELF_ATTENDANCE_READ',
   SELF_PAYROLL_READ: 'SELF_PAYROLL_READ',

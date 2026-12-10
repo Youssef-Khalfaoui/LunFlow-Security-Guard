@@ -1,11 +1,4 @@
 #!/bin/bash
-# =============================================================================
-# Lunflow SecureData — MongoDB bootstrap
-# Executed automatically by the official mongo image ONLY on first start
-# (empty data volume), via /docker-entrypoint-initdb.d.
-# Uses the root init account exclusively for provisioning. The application
-# never uses root.
-# =============================================================================
 set -euo pipefail
 
 SRC=/lunflow-db

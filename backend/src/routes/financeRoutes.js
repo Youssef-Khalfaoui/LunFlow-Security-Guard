@@ -16,7 +16,6 @@ const {
 const router = express.Router();
 const genId = (prefix) => `${prefix}${crypto.randomInt(10000, 99999)}`;
 
-// ---- Invoices ---------------------------------------------------------------
 router.get('/invoices', authorizePermission(P.INVOICES_READ, 'invoices'), async (req, res, next) => {
   try {
     const filter = {};
@@ -80,7 +79,7 @@ router.put(
         patch = updateInvoiceManagerSchema.parse(req.body);
         if (patch.status === 'approved') patch.approvedBy = req.user.id;
       } else {
-        // Separation of duties: accountant may only submit draft->pending or mark approved->paid
+
         if (req.body.status === 'approved') {
           return res.status(403).json({
             error: 'ACCESS_DENIED',
@@ -135,7 +134,6 @@ router.delete(
   }
 );
 
-// ---- Transactions (read-only) -----------------------------------------------
 router.get('/transactions', authorizePermission(P.TRANSACTIONS_READ, 'transactions'), async (req, res, next) => {
   try {
     const filter = req.query.type ? { type: String(req.query.type) } : {};
@@ -146,7 +144,6 @@ router.get('/transactions', authorizePermission(P.TRANSACTIONS_READ, 'transactio
   }
 });
 
-// ---- Budgets (FINANCE_MANAGER + AUDITOR read) -------------------------------
 router.get('/budgets', authorizePermission(P.BUDGETS_READ, 'budgets'), async (req, res, next) => {
   try {
     const filter = {};
@@ -204,7 +201,6 @@ router.put(
   }
 );
 
-// ---- Expenses ---------------------------------------------------------------
 router.get('/expenses', authorizePermission(P.EXPENSES_READ, 'expenses'), async (req, res, next) => {
   try {
     const filter = {};
@@ -268,7 +264,6 @@ router.put(
   }
 );
 
-// ---- Finance Summary --------------------------------------------------------
 router.get('/summary', authorizePermission(P.INVOICES_READ, 'invoices'), async (req, res, next) => {
   try {
     const invoicesByStatus = await req.db.collection('invoices').aggregate([

@@ -1,9 +1,3 @@
-// =============================================================================
-// Lunflow SecureData — Collections + MongoDB $jsonSchema validators
-// Executed by database/init/00-bootstrap.sh as the root init user ONLY.
-// Idempotent: drops nothing; creates collections if missing, (re)applies
-// validators with collMod otherwise.
-// =============================================================================
 const DB_NAME = process.env.MONGO_DB || 'lunflow_securedata';
 const target = db.getSiblingDB(DB_NAME);
 
@@ -24,7 +18,7 @@ const currency = enumOf(['TND', 'EUR', 'USD']);
 const name = str({ minLength: 1, maxLength: 120 });
 
 const schemas = {
-  // ---------------------------------------------------------------- admin ---
+
   app_users: {
     required: ['_id', 'email', 'passwordHash', 'role', 'displayName', 'department', 'isActive', 'tokenVersion', 'createdAt'],
     properties: {
@@ -81,7 +75,7 @@ const schemas = {
       timestamp: date,
     },
   },
-  // ------------------------------------------------------------------- HR ---
+
   employees: {
     required: ['_id', 'firstName', 'lastName', 'email', 'department', 'position', 'salary', 'status', 'hireDate', 'createdAt'],
     properties: {
@@ -136,7 +130,7 @@ const schemas = {
       createdBy: { bsonType: ['string', 'null'] }, updatedBy: { bsonType: ['string', 'null'] },
     },
   },
-  // -------------------------------------------------------------- FINANCE ---
+
   invoices: {
     required: ['_id', 'supplierId', 'amount', 'currency', 'status', 'issueDate', 'createdAt'],
     properties: {
@@ -180,7 +174,7 @@ const schemas = {
       createdBy: { bsonType: ['string', 'null'] }, updatedBy: { bsonType: ['string', 'null'] },
     },
   },
-  // ------------------------------------------------------------ LOGISTICS ---
+
   suppliers: {
     required: ['_id', 'name', 'category', 'contactEmail', 'country', 'status', 'createdAt'],
     properties: {
@@ -243,7 +237,7 @@ const schemas = {
       createdBy: { bsonType: ['string', 'null'] }, updatedBy: { bsonType: ['string', 'null'] },
     },
   },
-  // ----------------------------------------------------------- PRODUCTION ---
+
   production_orders: {
     required: ['_id', 'productName', 'quantity', 'status', 'priority', 'supervisorId', 'createdAt'],
     properties: {
@@ -297,11 +291,6 @@ for (const [coll, s] of Object.entries(schemas)) {
   }
 }
 
-// -----------------------------------------------------------------------------
-// View: employees_directory — physically excludes confidential HR fields.
-// The auditor and self-service identities are granted `find` on this view ONLY,
-// never on the `employees` source collection.
-// -----------------------------------------------------------------------------
 if (!existing.has('employees_directory')) {
   target.createView('employees_directory', 'employees', [
     { $project: { firstName: 1, lastName: 1, email: 1, department: 1, position: 1, managerId: 1, status: 1, hireDate: 1 } },

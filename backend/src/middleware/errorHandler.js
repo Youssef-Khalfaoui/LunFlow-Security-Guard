@@ -1,12 +1,5 @@
 'use strict';
-/**
- * Centralized error handler.
- * - Translates MongoDB native authorization errors (code 13) into clean HTTP 403
- *   without leaking database credentials, collection internals or stack traces.
- * - Translates MongoDB $jsonSchema validation failures (code 121) and Zod errors
- *   into HTTP 400.
- * - Translates duplicate key errors (code 11000) into HTTP 409.
- */
+
 const { ZodError } = require('zod');
 const { logSecurityEvent } = require('../services/auditService');
 
@@ -19,7 +12,6 @@ async function errorHandler(err, req, res, _next) {
     });
   }
 
-  // MongoDB Native RBAC denial (defense in depth!)
   if (err && (err.code === 13 || err.codeName === 'Unauthorized')) {
     await logSecurityEvent({
       req,
@@ -37,7 +29,6 @@ async function errorHandler(err, req, res, _next) {
     });
   }
 
-  // MongoDB $jsonSchema validation failure
   if (err && err.code === 121) {
     return res.status(400).json({
       error: 'SCHEMA_VALIDATION_FAILED',
@@ -45,7 +36,6 @@ async function errorHandler(err, req, res, _next) {
     });
   }
 
-  // Duplicate key
   if (err && err.code === 11000) {
     return res.status(409).json({
       error: 'DUPLICATE_RECORD',
@@ -60,7 +50,6 @@ async function errorHandler(err, req, res, _next) {
     });
   }
 
-  // Never log secrets or leak internal stack traces to the client
   console.error('[API_ERROR]', err?.name || 'Error', err?.message || 'Unexpected error');
   return res.status(500).json({
     error: 'INTERNAL_SERVER_ERROR',

@@ -1,14 +1,5 @@
 'use strict';
-/**
- * Employee Self-Service routes (Scenario 6 — Employee Data Ownership).
- *
- * MongoDB's standard collection-level RBAC cannot enforce "employee EMP014 may
- * only read documents where employeeId === 'EMP014'". Here, the backend enforces
- * ownership via `checkOwnership` AND forces the query filter server-side.
- *
- * HR_MANAGER (holding EMPLOYEES_READ_SENSITIVE / PAYROLL_READ) can consult any
- * employee's records; ordinary EMPLOYEE accounts can ONLY consult their own.
- */
+
 const express = require('express');
 const { P, hasPermission } = require('../security/permissions');
 const { checkOwnership, auditAction } = require('../middleware/security');

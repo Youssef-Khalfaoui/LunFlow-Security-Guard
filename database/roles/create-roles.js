@@ -1,10 +1,3 @@
-// =============================================================================
-// Lunflow SecureData — MongoDB NATIVE custom roles (db.createRole)
-// Principle of least privilege: explicit {resource, actions} per collection.
-// No role below receives readWrite, dbOwner, root or any built-in broad role,
-// except lunflowDbaRole (human DBA, defined in the admin database).
-// Idempotent: createRole if missing, updateRole otherwise.
-// =============================================================================
 const DB_NAME = process.env.MONGO_DB || 'lunflow_securedata';
 const target = db.getSiblingDB(DB_NAME);
 const admin = db.getSiblingDB('admin');
@@ -22,7 +15,7 @@ const LOGISTICS = ['suppliers', 'inventory', 'stock_movements', 'purchase_orders
 const PRODUCTION = ['production_orders', 'machines', 'production_reports'];
 
 const roles = {
-  // ---- technical identities ------------------------------------------------
+
   authServiceRole: {
     description: 'Login service: read accounts/roles, update login counters only',
     privileges: [on('app_users', ['find', 'update']), on('application_roles', R)],
@@ -40,7 +33,7 @@ const roles = {
       on('', ['viewRole', 'viewUser', 'listCollections', 'listIndexes']),
     ],
   },
-  // ---- HR -------------------------------------------------------------------
+
   hrManagerRole: {
     description: 'HR manager: employees (C/R/U/D), contracts & payroll (C/R/U); attendance (R)',
     privileges: [on('employees', RIUD), on('contracts', RIU), on('attendance', R), on('payroll', RIU)],
@@ -49,7 +42,7 @@ const roles = {
     description: 'HR agent: employees (C/R/U), attendance (C/R/U), contracts (R). NO payroll',
     privileges: [on('employees', RIU), on('attendance', RIU), on('contracts', R)],
   },
-  // ---- Finance --------------------------------------------------------------
+
   financeManagerRole: {
     description: 'Finance manager: invoices (C/R/U/D), budgets & expenses (C/R/U), transactions (R)',
     privileges: [on('invoices', RIUD), on('transactions', R), on('budgets', RIU), on('expenses', RIU)],
@@ -58,7 +51,7 @@ const roles = {
     description: 'Accountant: invoices (C/R/U), expenses (C/R), transactions (R). NO budgets',
     privileges: [on('invoices', RIU), on('transactions', R), on('expenses', RI)],
   },
-  // ---- Logistics ------------------------------------------------------------
+
   logisticsRole: {
     description: 'Logistics manager: suppliers, inventory, movements, deliveries (C/R/U); purchase orders (C/R/U/D)',
     privileges: [
@@ -66,12 +59,12 @@ const roles = {
       on('purchase_orders', RIUD),
     ],
   },
-  // ---- Production -----------------------------------------------------------
+
   productionRole: {
     description: 'Production manager: production orders (C/R/U), reports (C/R), machines (R)',
     privileges: [on('production_orders', RIU), on('machines', R), on('production_reports', RI)],
   },
-  // ---- Audit ----------------------------------------------------------------
+
   auditorRole: {
     description: 'Auditor: READ-ONLY on finance, logistics, production, employees_directory view and security_events',
     privileges: [
@@ -80,7 +73,7 @@ const roles = {
       on('security_events', R),
     ],
   },
-  // ---- Self-service ---------------------------------------------------------
+
   employeeSelfServiceRole: {
     description: 'Employee self-service: directory view, attendance, payroll (R). Ownership enforced by API',
     privileges: [on('employees_directory', R), on('attendance', R), on('payroll', R)],
@@ -98,9 +91,6 @@ for (const [role, def] of Object.entries(roles)) {
   }
 }
 
-// ---- Human DBA role (admin database) ---------------------------------------
-// Manages users, roles, indexes and validators of lunflow_securedata only.
-// It can READ business data for maintenance checks but cannot write it.
 const dbaRoles = [
   { role: 'userAdmin', db: DB_NAME },
   { role: 'dbAdmin', db: DB_NAME },

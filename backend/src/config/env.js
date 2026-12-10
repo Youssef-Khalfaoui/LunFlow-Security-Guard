@@ -2,7 +2,6 @@
 const path = require('path');
 const dotenv = require('dotenv');
 
-// Load root .env (works whether started from repo root, backend/, or Jest)
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 function req(name, fallback) {
@@ -33,7 +32,7 @@ const config = Object.freeze({
     dbName: process.env.MONGO_DB || 'lunflow_securedata',
     tlsEnabled: process.env.MONGO_TLS !== 'false',
     tlsCAFile: process.env.MONGO_TLS_CA_FILE || path.resolve(__dirname, '../../../database/certs/ca.crt'),
-    // Passwords for each least-privilege MongoDB identity (never exposed to clients)
+
     identities: Object.freeze({
       lf_auth_service: req('LF_AUTH_SERVICE_PASSWORD'),
       lf_audit_writer: req('LF_AUDIT_WRITER_PASSWORD'),

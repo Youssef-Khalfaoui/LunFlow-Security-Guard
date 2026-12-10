@@ -1,8 +1,3 @@
-// =============================================================================
-// Lunflow SecureData — Synthetic business data (NO real personal/financial data)
-// All names, e-mails (.test TLD), amounts and identifiers are fictitious.
-// Deterministic: fixed reference date + seeded pseudo-random generator.
-// =============================================================================
 const DB_NAME = process.env.MONGO_DB || 'lunflow_securedata';
 const t = db.getSiblingDB(DB_NAME);
 
@@ -22,7 +17,6 @@ function reset(coll, docs) {
   print(`  + ${coll}: ${docs.length}`);
 }
 
-// ------------------------------------------------------------------ HR -----
 const people = [
   ['Youssef', 'Mansouri', 'ADMINISTRATION', 'IT Security Administrator', 4200, null],
   ['Salma', 'Trabelsi', 'HR', 'HR Manager', 3900, null],
@@ -111,7 +105,6 @@ for (const period of ['2026-08', '2026-09', '2026-10']) {
 }
 reset('payroll', payroll);
 
-// ------------------------------------------------------------- LOGISTICS ---
 const supplierDefs = [
   ['Atlas Raw Materials', 'Raw materials', 'Tunisia', 'Sfax'],
   ['Medina Components', 'Electronic components', 'Tunisia', 'Sousse'],
@@ -188,7 +181,6 @@ reset('deliveries', purchaseOrders.filter((p) => ['sent', 'confirmed', 'received
   createdAt: p.createdAt, updatedAt: p.updatedAt, createdBy: 'EMP006', updatedBy: 'EMP006',
 })));
 
-// --------------------------------------------------------------- FINANCE ---
 const invoices = Array.from({ length: 20 }, (_, i) => ({
   _id: `INV${pad(i + 1)}`, supplierId: suppliers[i % suppliers.length]._id,
   description: pick(['Raw material batch', 'Maintenance services', 'Packaging supply', 'IT equipment', 'Transport services']),
@@ -198,7 +190,7 @@ const invoices = Array.from({ length: 20 }, (_, i) => ({
   approvedBy: [3, 4, 5].includes(i % 7) ? 'EMP004' : null,
   createdAt: daysAgo(between(5, 90)), updatedAt: daysAgo(between(0, 4)), createdBy: 'EMP005', updatedBy: 'EMP005',
 }));
-invoices[0].amount = 8500; // matches the specification example
+invoices[0].amount = 8500;
 reset('invoices', invoices);
 
 reset('transactions', Array.from({ length: 30 }, (_, i) => {
@@ -230,7 +222,6 @@ reset('expenses', Array.from({ length: 20 }, (_, i) => ({
   createdAt: daysAgo(between(1, 80)), updatedAt: daysAgo(0), createdBy: 'EMP005', updatedBy: 'EMP004',
 })));
 
-// ------------------------------------------------------------ PRODUCTION ---
 const machines = [
   ['CNC Mill 01', 'CNC milling', 'Line 1'], ['CNC Lathe 02', 'CNC turning', 'Line 1'],
   ['Injection Press 03', 'Injection molding', 'Line 2'], ['Injection Press 04', 'Injection molding', 'Line 2'],

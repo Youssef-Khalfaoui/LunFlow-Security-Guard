@@ -12,7 +12,6 @@ const {
 const router = express.Router();
 const genId = (prefix) => `${prefix}${crypto.randomInt(10000, 99999)}`;
 
-// ---- Production Orders ------------------------------------------------------
 router.get('/orders', authorizePermission(P.PRODUCTION_ORDERS_READ, 'production_orders'), async (req, res, next) => {
   try {
     const filter = {};
@@ -78,7 +77,6 @@ router.put(
   }
 );
 
-// ---- Machines (read-only) ---------------------------------------------------
 router.get('/machines', authorizePermission(P.MACHINES_READ, 'machines'), async (req, res, next) => {
   try {
     const filter = req.query.status ? { status: String(req.query.status) } : {};
@@ -89,7 +87,6 @@ router.get('/machines', authorizePermission(P.MACHINES_READ, 'machines'), async 
   }
 });
 
-// ---- Production Reports -----------------------------------------------------
 router.get('/reports', authorizePermission(P.PRODUCTION_REPORTS_READ, 'production_reports'), async (req, res, next) => {
   try {
     const filter = req.query.productionOrderId ? { productionOrderId: String(req.query.productionOrderId) } : {};

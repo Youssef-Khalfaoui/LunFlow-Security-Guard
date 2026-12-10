@@ -11,7 +11,6 @@ const { createAppUserSchema, updateAppUserSchema } = require('../validators/sche
 const router = express.Router();
 const genUserId = () => `USR${crypto.randomInt(1000, 9999)}`;
 
-// ---- Application Users (SUPER_ADMIN) ----------------------------------------
 router.get('/users', authorizePermission(P.USERS_READ, 'app_users'), async (req, res, next) => {
   try {
     const items = await req.db.collection('app_users')
@@ -109,7 +108,6 @@ router.put(
   }
 );
 
-// ---- Application Roles ------------------------------------------------------
 router.get('/roles', authorizePermission(P.ROLES_READ, 'application_roles'), async (req, res, next) => {
   try {
     const items = await req.db.collection('application_roles').find({}).sort({ _id: 1 }).toArray();
@@ -119,7 +117,6 @@ router.get('/roles', authorizePermission(P.ROLES_READ, 'application_roles'), asy
   }
 });
 
-// ---- Audit Logs & Security Monitoring (SUPER_ADMIN & AUDITOR) ---------------
 router.get('/audit-logs', authorizePermission(P.AUDIT_READ, 'security_events'), async (req, res, next) => {
   try {
     const filter = {};
@@ -132,11 +129,24 @@ router.get('/audit-logs', authorizePermission(P.AUDIT_READ, 'security_events'), 
     }
     if (req.query.from || req.query.to) {
       filter.timestamp = {};
-      if (req.query.from) filter.timestamp.$gte = new Date(String(req.query.from));
-      if (req.query.to) filter.timestamp.$lte = new Date(String(req.query.to));
+      if (req.query.from) {
+        const fromDate = new Date(String(req.query.from));
+        if (Number.isNaN(fromDate.getTime())) {
+          return res.status(400).json({ error: 'INVALID_DATE', message: 'Invalid "from" date.' });
+        }
+        filter.timestamp.$gte = fromDate;
+      }
+      if (req.query.to) {
+        const toDate = new Date(String(req.query.to));
+        if (Number.isNaN(toDate.getTime())) {
+          return res.status(400).json({ error: 'INVALID_DATE', message: 'Invalid "to" date.' });
+        }
+        filter.timestamp.$lte = toDate;
+      }
     }
 
-    const limit = Math.min(parseInt(String(req.query.limit || '100'), 10) || 100, 500);
+    const parsedLimit = parseInt(String(req.query.limit || '100'), 10);
+    const limit = Math.max(1, Math.min(Number.isNaN(parsedLimit) ? 100 : parsedLimit, 500));
     const items = await req.db.collection('security_events')
       .find(filter)
       .sort({ timestamp: -1 })
@@ -198,7 +208,6 @@ router.get('/security-stats', authorizePermission(P.AUDIT_READ, 'security_events
   }
 });
 
-// ---- Live MongoDB RBAC Security Inspection (SUPER_ADMIN via lf_app_admin) ---
 router.get('/db-security', authorizePermission(P.DB_SECURITY_READ, 'database'), async (req, res, next) => {
   try {
     const [rolesRes, usersRes, collections] = await Promise.all([

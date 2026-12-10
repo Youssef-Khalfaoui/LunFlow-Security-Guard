@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Generates a .env file with strong random secrets from .env.example.
-# Usage: ./scripts/generate-env.sh [--force]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ -f .env && "${1:-}" != "--force" ]]; then

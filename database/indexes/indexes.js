@@ -1,6 +1,3 @@
-// =============================================================================
-// Lunflow SecureData — Indexes (run as root during init, or by lf_dba later)
-// =============================================================================
 const DB_NAME = process.env.MONGO_DB || 'lunflow_securedata';
 const target = db.getSiblingDB(DB_NAME);
 const RETENTION_DAYS = parseInt(process.env.AUDIT_RETENTION_DAYS || '365', 10);
@@ -12,8 +9,7 @@ const indexes = {
     [{ role: 1, isActive: 1 }, { name: 'by_role_active' }],
   ],
   security_events: [
-    // Retention policy: events expire automatically after N days (TTL monitor runs
-    // inside mongod — no application identity needs `remove`).
+
     [{ timestamp: 1 }, { name: 'ttl_retention', expireAfterSeconds: RETENTION_DAYS * 24 * 3600 }],
     [{ status: 1, timestamp: -1 }, { name: 'by_status_time' }],
     [{ userId: 1, timestamp: -1 }, { name: 'by_user_time' }],

@@ -1,15 +1,11 @@
 'use strict';
-/**
- * Strict Zod input validators (mass-assignment protection: .strict() rejects
- * unexpected fields such as role, isActive, salary when unauthorized, etc.).
- */
+
 const { z } = require('zod');
 const { ROLE_NAMES } = require('../security/permissions');
 
 const DEPARTMENTS = ['HR', 'FINANCE', 'LOGISTICS', 'PRODUCTION', 'ADMINISTRATION', 'AUDIT'];
 const CURRENCIES = ['TND', 'EUR', 'USD'];
 
-// Password policy: >= 12 chars, upper, lower, digit, special
 const passwordSchema = z
   .string()
   .min(12, 'Password must be at least 12 characters long.')
@@ -24,7 +20,6 @@ const loginSchema = z.object({
   password: z.string().min(1).max(128),
 }).strict();
 
-// ---- HR ---------------------------------------------------------------------
 const createEmployeeSchema = z.object({
   _id: z.string().regex(/^EMP[0-9]{3,6}$/).optional(),
   firstName: z.string().trim().min(1).max(120),
@@ -110,7 +105,6 @@ const updatePayrollSchema = z.object({
   status: z.enum(['draft', 'validated', 'paid']).optional(),
 }).strict();
 
-// ---- FINANCE ----------------------------------------------------------------
 const createInvoiceSchema = z.object({
   _id: z.string().regex(/^INV[A-Z0-9-]{2,40}$/).optional(),
   supplierId: z.string().regex(/^SUP[0-9]{3,6}$/),
@@ -165,7 +159,6 @@ const updateExpenseSchema = z.object({
   status: z.enum(['submitted', 'approved', 'rejected', 'reimbursed']).optional(),
 }).strict();
 
-// ---- LOGISTICS --------------------------------------------------------------
 const createSupplierSchema = z.object({
   _id: z.string().regex(/^SUP[0-9]{3,6}$/).optional(),
   name: z.string().trim().min(1).max(120),
@@ -239,7 +232,6 @@ const updateDeliverySchema = z.object({
   trackingNumber: z.string().trim().max(60).optional(),
 }).strict();
 
-// ---- PRODUCTION -------------------------------------------------------------
 const createProductionOrderSchema = z.object({
   _id: z.string().regex(/^PROD[A-Z0-9-]{2,40}$/).optional(),
   productName: z.string().trim().min(1).max(120),
@@ -272,7 +264,6 @@ const createProductionReportSchema = z.object({
   notes: z.string().trim().max(500).optional(),
 }).strict();
 
-// ---- ADMIN ------------------------------------------------------------------
 const createAppUserSchema = z.object({
   email: z.string().trim().email().max(254),
   password: passwordSchema,

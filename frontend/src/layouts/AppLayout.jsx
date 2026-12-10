@@ -180,10 +180,9 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-screen bg-body text-primary">
-      {/* Desktop Sidebar */}
+
       <aside className="hidden w-64 shrink-0 border-r border-border lg:block">{sidebarContent}</aside>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="w-64 shadow-xl">{sidebarContent}</div>
@@ -191,7 +190,6 @@ export default function AppLayout() {
         </div>
       )}
 
-      {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card px-4 lg:px-6">
           <div className="flex items-center gap-3">

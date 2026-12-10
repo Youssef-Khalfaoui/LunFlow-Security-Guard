@@ -18,7 +18,6 @@ const {
 const router = express.Router();
 const genId = (prefix) => `${prefix}${crypto.randomInt(10000, 99999)}`;
 
-// ---- Suppliers --------------------------------------------------------------
 router.get('/suppliers', authorizePermission(P.SUPPLIERS_READ, 'suppliers'), async (req, res, next) => {
   try {
     const filter = req.query.status ? { status: String(req.query.status) } : {};
@@ -75,7 +74,6 @@ router.put(
   }
 );
 
-// ---- Inventory --------------------------------------------------------------
 router.get('/inventory', authorizePermission(P.INVENTORY_READ, 'inventory'), async (req, res, next) => {
   try {
     const filter = {};
@@ -135,7 +133,6 @@ router.put(
   }
 );
 
-// ---- Stock Movements --------------------------------------------------------
 router.get('/stock-movements', authorizePermission(P.STOCK_MOVEMENTS_READ, 'stock_movements'), async (req, res, next) => {
   try {
     const filter = req.query.itemId ? { itemId: String(req.query.itemId) } : {};
@@ -153,12 +150,30 @@ router.post(
   async (req, res, next) => {
     try {
       const data = createStockMovementSchema.parse(req.body);
-      const item = await req.db.collection('inventory').findOne({ _id: data.itemId });
-      if (!item) return res.status(404).json({ error: 'NOT_FOUND', message: 'Inventory item not found.' });
-
+      if (data.type !== 'adjustment' && data.quantity <= 0) {
+        return res.status(400).json({
+          error: 'VALIDATION_ERROR',
+          message: 'Quantity must be greater than 0 for in, out, and transfer movements.',
+        });
+      }
       const delta = data.type === 'out' ? -Math.abs(data.quantity) : data.quantity;
-      const newQty = Math.max(0, item.quantity + delta);
       const now = new Date();
+      const updatedItem = await req.db.collection('inventory').findOneAndUpdate(
+        { _id: data.itemId },
+        [
+          {
+            $set: {
+              quantity: { $max: [0, { $add: ['$quantity', delta] }] },
+              updatedAt: now,
+              updatedBy: req.user.id,
+            },
+          },
+        ],
+        { returnDocument: 'after' }
+      );
+      if (!updatedItem) return res.status(404).json({ error: 'NOT_FOUND', message: 'Inventory item not found.' });
+
+      const newQty = updatedItem.quantity;
       const doc = {
         _id: genId('MOV'),
         itemId: data.itemId,
@@ -173,10 +188,6 @@ router.post(
         updatedBy: req.user.id,
       };
       await req.db.collection('stock_movements').insertOne(doc);
-      await req.db.collection('inventory').updateOne(
-        { _id: data.itemId },
-        { $set: { quantity: newQty, updatedAt: now, updatedBy: req.user.id } }
-      );
       res.locals.createdId = doc._id;
       return res.status(201).json({ item: doc, updatedInventoryQuantity: newQty });
     } catch (err) {
@@ -185,7 +196,6 @@ router.post(
   }
 );
 
-// ---- Purchase Orders --------------------------------------------------------
 router.get('/purchase-orders', authorizePermission(P.PURCHASE_ORDERS_READ, 'purchase_orders'), async (req, res, next) => {
   try {
     const filter = req.query.status ? { status: String(req.query.status) } : {};
@@ -266,7 +276,6 @@ router.delete(
   }
 );
 
-// ---- Deliveries -------------------------------------------------------------
 router.get('/deliveries', authorizePermission(P.DELIVERIES_READ, 'deliveries'), async (req, res, next) => {
   try {
     const filter = req.query.status ? { status: String(req.query.status) } : {};

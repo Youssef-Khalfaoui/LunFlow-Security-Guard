@@ -46,7 +46,7 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col justify-center bg-body px-6 py-12">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-12">
-        {/* Left: Brand + Login Card */}
+
         <div className="lg:col-span-6">
           <div className="mb-8 flex items-center gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-white p-2 shadow-sm">
@@ -111,7 +111,6 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Right: Quick Demo Account Selector */}
         <div className="lg:col-span-6 flex flex-col justify-center">
           <Card padding={6} elevation="none">
             <div className="flex items-center justify-between gap-2">

@@ -1,9 +1,5 @@
 'use strict';
-/**
- * Role-aware Dashboard overview.
- * Only queries collections that the authenticated user's MongoDB identity is
- * authorized to read — never uses a privileged account to assemble metrics.
- */
+
 const express = require('express');
 const { P, hasPermission } = require('../security/permissions');
 
