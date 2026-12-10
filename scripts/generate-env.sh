@@ -13,5 +13,6 @@ for var in MONGO_ROOT_PASSWORD LF_DBA_PASSWORD LF_APP_ADMIN_PASSWORD LF_AUTH_SER
   sed -i "s|^${var}=.*|${var}=$(rand 16)|" .env
 done
 sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(rand 48)|" .env
+sed -i "s|^DATA_ENCRYPTION_KEY=.*|DATA_ENCRYPTION_KEY=$(rand 32)|" .env
 chmod 600 .env
 echo ".env generated with random secrets (permissions 600)."

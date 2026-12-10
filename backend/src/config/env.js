@@ -18,6 +18,7 @@ const config = Object.freeze({
   apiPort: parseInt(process.env.API_PORT || '4000', 10),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   jwtSecret: req('JWT_SECRET'),
+  dataEncryptionKey: req('DATA_ENCRYPTION_KEY'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1h',
   bcryptRounds: parseInt(process.env.BCRYPT_ROUNDS || '12', 10),
   cookieSecure: process.env.COOKIE_SECURE === 'true',

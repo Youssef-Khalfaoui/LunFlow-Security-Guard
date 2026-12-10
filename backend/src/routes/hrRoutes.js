@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const { P, hasPermission } = require('../security/permissions');
 const { authorizePermission, auditAction } = require('../middleware/security');
 const { escapeRegex } = require('../security/sanitize');
+const { encryptFields, decryptFields, SENSITIVE_FIELDS } = require('../security/crypto');
 const {
   createEmployeeSchema,
   updateEmployeeBasicSchema,
@@ -44,10 +45,13 @@ router.get('/employees', async (req, res, next) => {
     const collectionName = canReadFull ? 'employees' : 'employees_directory';
     const projection = canSeeSensitive ? {} : SENSITIVE_EMPLOYEE_PROJECTION;
 
-    const items = await req.db.collection(collectionName)
+    const rawItems = await req.db.collection(collectionName)
       .find(filter, { projection })
       .sort({ _id: 1 })
       .toArray();
+    const items = canSeeSensitive
+      ? rawItems.map((doc) => decryptFields(doc, 'employees', SENSITIVE_FIELDS.employees))
+      : rawItems;
     return res.json({ items, total: items.length, sensitiveFieldsVisible: canSeeSensitive });
   } catch (err) {
     return next(err);
@@ -65,8 +69,11 @@ router.get('/employees/:id', async (req, res, next) => {
     const collectionName = canReadFull ? 'employees' : 'employees_directory';
     const projection = canSeeSensitive ? {} : SENSITIVE_EMPLOYEE_PROJECTION;
 
-    const item = await req.db.collection(collectionName).findOne({ _id: req.params.id }, { projection });
-    if (!item) return res.status(404).json({ error: 'NOT_FOUND', message: 'Employee not found.' });
+    const rawItem = await req.db.collection(collectionName).findOne({ _id: req.params.id }, { projection });
+    if (!rawItem) return res.status(404).json({ error: 'NOT_FOUND', message: 'Employee not found.' });
+    const item = canSeeSensitive
+      ? decryptFields(rawItem, 'employees', SENSITIVE_FIELDS.employees)
+      : rawItem;
     return res.json({ item, sensitiveFieldsVisible: canSeeSensitive });
   } catch (err) {
     return next(err);
@@ -109,7 +116,9 @@ router.post(
         createdBy: req.user.id,
         updatedBy: req.user.id,
       };
-      await req.db.collection('employees').insertOne(doc);
+      await req.db.collection('employees').insertOne(
+        encryptFields(doc, 'employees', SENSITIVE_FIELDS.employees)
+      );
       res.locals.createdId = doc._id;
       const safe = canSetSensitive ? doc : { ...doc, salary: undefined, birthDate: undefined, address: undefined };
       return res.status(201).json({ item: safe });
@@ -137,13 +146,17 @@ router.put(
         });
       }
       const patch = schema.parse(req.body);
+      const encryptedPatch = encryptFields(patch, 'employees', SENSITIVE_FIELDS.employees, req.params.id);
       const result = await req.db.collection('employees').findOneAndUpdate(
         { _id: req.params.id },
-        { $set: { ...patch, updatedAt: new Date(), updatedBy: req.user.id } },
+        { $set: { ...encryptedPatch, updatedAt: new Date(), updatedBy: req.user.id } },
         { returnDocument: 'after', projection: canEditSensitive ? {} : SENSITIVE_EMPLOYEE_PROJECTION }
       );
       if (!result) return res.status(404).json({ error: 'NOT_FOUND', message: 'Employee not found.' });
-      return res.json({ item: result });
+      const item = canEditSensitive
+        ? decryptFields(result, 'employees', SENSITIVE_FIELDS.employees)
+        : result;
+      return res.json({ item });
     } catch (err) {
       return next(err);
     }
@@ -171,7 +184,10 @@ router.get('/contracts', authorizePermission(P.CONTRACTS_READ, 'contracts'), asy
     const canSeeSalary = hasPermission(req.user.role, P.EMPLOYEES_READ_SENSITIVE);
     const filter = req.query.employeeId ? { employeeId: String(req.query.employeeId) } : {};
     const projection = canSeeSalary ? {} : { baseSalary: 0 };
-    const items = await req.db.collection('contracts').find(filter, { projection }).sort({ _id: 1 }).toArray();
+    const rawItems = await req.db.collection('contracts').find(filter, { projection }).sort({ _id: 1 }).toArray();
+    const items = canSeeSalary
+      ? rawItems.map((doc) => decryptFields(doc, 'contracts', SENSITIVE_FIELDS.contracts))
+      : rawItems;
     return res.json({ items, total: items.length });
   } catch (err) {
     return next(err);
@@ -201,7 +217,9 @@ router.post(
         createdBy: req.user.id,
         updatedBy: req.user.id,
       };
-      await req.db.collection('contracts').insertOne(doc);
+      await req.db.collection('contracts').insertOne(
+        encryptFields(doc, 'contracts', SENSITIVE_FIELDS.contracts)
+      );
       res.locals.createdId = doc._id;
       return res.status(201).json({ item: doc });
     } catch (err) {
@@ -217,13 +235,14 @@ router.put(
   async (req, res, next) => {
     try {
       const patch = updateContractSchema.parse(req.body);
+      const encryptedPatch = encryptFields(patch, 'contracts', SENSITIVE_FIELDS.contracts, req.params.id);
       const result = await req.db.collection('contracts').findOneAndUpdate(
         { _id: req.params.id },
-        { $set: { ...patch, updatedAt: new Date(), updatedBy: req.user.id } },
+        { $set: { ...encryptedPatch, updatedAt: new Date(), updatedBy: req.user.id } },
         { returnDocument: 'after' }
       );
       if (!result) return res.status(404).json({ error: 'NOT_FOUND', message: 'Contract not found.' });
-      return res.json({ item: result });
+      return res.json({ item: decryptFields(result, 'contracts', SENSITIVE_FIELDS.contracts) });
     } catch (err) {
       return next(err);
     }
@@ -298,7 +317,8 @@ router.get('/payroll', authorizePermission(P.PAYROLL_READ, 'payroll'), async (re
     const filter = {};
     if (req.query.employeeId) filter.employeeId = String(req.query.employeeId);
     if (req.query.period) filter.period = String(req.query.period);
-    const items = await req.db.collection('payroll').find(filter).sort({ period: -1, employeeId: 1 }).toArray();
+    const rawItems = await req.db.collection('payroll').find(filter).sort({ period: -1, employeeId: 1 }).toArray();
+    const items = rawItems.map((doc) => decryptFields(doc, 'payroll', SENSITIVE_FIELDS.payroll));
     return res.json({ items, total: items.length });
   } catch (err) {
     return next(err);
@@ -329,7 +349,9 @@ router.post(
         createdBy: req.user.id,
         updatedBy: req.user.id,
       };
-      await req.db.collection('payroll').insertOne(doc);
+      await req.db.collection('payroll').insertOne(
+        encryptFields(doc, 'payroll', SENSITIVE_FIELDS.payroll)
+      );
       res.locals.createdId = doc._id;
       return res.status(201).json({ item: doc });
     } catch (err) {
@@ -345,20 +367,29 @@ router.put(
   async (req, res, next) => {
     try {
       const patch = updatePayrollSchema.parse(req.body);
-      const existing = await req.db.collection('payroll').findOne({ _id: req.params.id });
-      if (!existing) return res.status(404).json({ error: 'NOT_FOUND', message: 'Payroll record not found.' });
+      const rawExisting = await req.db.collection('payroll').findOne({ _id: req.params.id });
+      if (!rawExisting) return res.status(404).json({ error: 'NOT_FOUND', message: 'Payroll record not found.' });
+      const existing = decryptFields(rawExisting, 'payroll', SENSITIVE_FIELDS.payroll);
       const gross = patch.grossSalary ?? existing.grossSalary;
       const bonuses = patch.bonuses ?? existing.bonuses ?? 0;
       const deductions = patch.deductions ?? existing.deductions;
       const status = patch.status ?? existing.status;
+      const encryptedPayroll = encryptFields(
+        {
+          grossSalary: gross,
+          bonuses,
+          deductions,
+          netSalary: Math.max(0, gross + bonuses - deductions),
+        },
+        'payroll',
+        SENSITIVE_FIELDS.payroll,
+        req.params.id
+      );
       const result = await req.db.collection('payroll').findOneAndUpdate(
         { _id: req.params.id },
         {
           $set: {
-            grossSalary: gross,
-            bonuses,
-            deductions,
-            netSalary: Math.max(0, gross + bonuses - deductions),
+            ...encryptedPayroll,
             status,
             paidAt: status === 'paid' ? (existing.paidAt || new Date()) : null,
             updatedAt: new Date(),
@@ -367,7 +398,7 @@ router.put(
         },
         { returnDocument: 'after' }
       );
-      return res.json({ item: result });
+      return res.json({ item: decryptFields(result, 'payroll', SENSITIVE_FIELDS.payroll) });
     } catch (err) {
       return next(err);
     }
@@ -376,10 +407,22 @@ router.put(
 
 router.get('/reports/summary', authorizePermission(P.HR_REPORTS, 'employees'), async (req, res, next) => {
   try {
-    const byDepartment = await req.db.collection('employees').aggregate([
-      { $group: { _id: '$department', headcount: { $sum: 1 }, avgSalary: { $avg: '$salary' }, totalSalary: { $sum: '$salary' } } },
-      { $sort: { headcount: -1 } },
-    ]).toArray();
+    const rawEmployees = await req.db.collection('employees')
+      .find({}, { projection: { department: 1, salary: 1 } })
+      .toArray();
+    const deptStats = new Map();
+    for (const raw of rawEmployees) {
+      const emp = decryptFields(raw, 'employees', SENSITIVE_FIELDS.employees);
+      const dept = emp.department;
+      const salary = typeof emp.salary === 'number' ? emp.salary : 0;
+      const entry = deptStats.get(dept) || { _id: dept, headcount: 0, totalSalary: 0 };
+      entry.headcount += 1;
+      entry.totalSalary += salary;
+      deptStats.set(dept, entry);
+    }
+    const byDepartment = Array.from(deptStats.values())
+      .map((d) => ({ ...d, avgSalary: d.headcount ? d.totalSalary / d.headcount : 0 }))
+      .sort((a, b) => b.headcount - a.headcount);
     const contractTypes = await req.db.collection('contracts').aggregate([
       { $group: { _id: '$type', count: { $sum: 1 } } },
     ]).toArray();

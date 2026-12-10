@@ -3,6 +3,7 @@
 const express = require('express');
 const { P, hasPermission } = require('../security/permissions');
 const { checkOwnership, auditAction } = require('../middleware/security');
+const { decryptFields, SENSITIVE_FIELDS } = require('../security/crypto');
 
 const router = express.Router();
 
@@ -15,8 +16,9 @@ router.get(
       const targetId = req.ownerEmployeeId || req.params.employeeId;
       const isHrMgr = hasPermission(req.user.role, P.EMPLOYEES_READ_SENSITIVE);
       const coll = isHrMgr ? 'employees' : 'employees_directory';
-      const item = await req.db.collection(coll).findOne({ _id: targetId });
-      if (!item) return res.status(404).json({ error: 'NOT_FOUND', message: 'Employee profile not found.' });
+      const rawItem = await req.db.collection(coll).findOne({ _id: targetId });
+      if (!rawItem) return res.status(404).json({ error: 'NOT_FOUND', message: 'Employee profile not found.' });
+      const item = isHrMgr ? decryptFields(rawItem, 'employees', SENSITIVE_FIELDS.employees) : rawItem;
       return res.json({ item });
     } catch (err) {
       return next(err);
@@ -48,10 +50,11 @@ router.get(
   async (req, res, next) => {
     try {
       const targetId = req.ownerEmployeeId || req.params.employeeId;
-      const items = await req.db.collection('payroll')
+      const rawItems = await req.db.collection('payroll')
         .find({ employeeId: targetId })
         .sort({ period: -1 })
         .toArray();
+      const items = rawItems.map((doc) => decryptFields(doc, 'payroll', SENSITIVE_FIELDS.payroll));
       return res.json({ items, total: items.length });
     } catch (err) {
       return next(err);

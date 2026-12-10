@@ -14,6 +14,10 @@ const dateOrNull = { bsonType: ['date', 'null'] };
 const enumOf = (values) => ({ enum: values });
 const email = str({ pattern: '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$', maxLength: 254 });
 const money = { bsonType: ['double', 'int', 'long', 'decimal'], minimum: 0 };
+const encryptedField = str({
+  pattern: '^enc:v1:[A-Za-z0-9+/]+={0,2}:[A-Za-z0-9+/]+={0,2}:[A-Za-z0-9+/]+={0,2}$',
+  description: 'AES-256-GCM encrypted field envelope',
+});
 const currency = enumOf(['TND', 'EUR', 'USD']);
 const name = str({ minLength: 1, maxLength: 120 });
 
@@ -87,7 +91,7 @@ const schemas = {
       department: enumOf(DEPARTMENTS),
       position: name,
       managerId: { bsonType: ['string', 'null'], pattern: '^EMP[0-9]{3,6}$' },
-      salary: { bsonType: ['double', 'int', 'long', 'decimal'], minimum: 0, maximum: 100000 },
+      salary: encryptedField,
       status: enumOf(['active', 'on_leave', 'terminated']),
       hireDate: date,
       createdAt: date, updatedAt: date,
@@ -100,7 +104,7 @@ const schemas = {
       _id: id('CTR'), employeeId: str({ pattern: '^EMP[0-9]{3,6}$' }),
       type: enumOf(['CDI', 'CDD', 'STAGE', 'FREELANCE']),
       startDate: date, endDate: dateOrNull,
-      baseSalary: money, weeklyHours: { bsonType: ['int', 'double'], minimum: 1, maximum: 60 },
+      baseSalary: encryptedField, weeklyHours: { bsonType: ['int', 'double'], minimum: 1, maximum: 60 },
       status: enumOf(['active', 'expired', 'terminated']),
       notes: str({ maxLength: 500 }),
       createdAt: date, updatedAt: date,
@@ -124,7 +128,7 @@ const schemas = {
     properties: {
       _id: id('PAY'), employeeId: str({ pattern: '^EMP[0-9]{3,6}$' }),
       period: str({ pattern: '^20[0-9]{2}-(0[1-9]|1[0-2])$' }),
-      grossSalary: money, bonuses: money, deductions: money, netSalary: money,
+      grossSalary: encryptedField, bonuses: encryptedField, deductions: encryptedField, netSalary: encryptedField,
       status: enumOf(['draft', 'validated', 'paid']), paidAt: dateOrNull,
       createdAt: date, updatedAt: date,
       createdBy: { bsonType: ['string', 'null'] }, updatedBy: { bsonType: ['string', 'null'] },

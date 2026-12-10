@@ -1,5 +1,21 @@
 const DB_NAME = process.env.MONGO_DB || 'lunflow_securedata';
 const t = db.getSiblingDB(DB_NAME);
+const nodeCrypto = require('crypto');
+
+const rawDek = (process.env.DATA_ENCRYPTION_KEY || '').trim();
+const DEK = /^[0-9a-fA-F]{64}$/.test(rawDek) ? Buffer.from(rawDek, 'hex') : Buffer.from(rawDek, 'base64');
+if (DEK.length !== 32) {
+  throw new Error('DATA_ENCRYPTION_KEY must be a 32-byte key (64 hex chars or base64) for seeding.');
+}
+
+function encryptField(value, aad) {
+  const iv = nodeCrypto.randomBytes(12);
+  const cipher = nodeCrypto.createCipheriv('aes-256-gcm', DEK, iv);
+  if (aad) cipher.setAAD(Buffer.from(aad, 'utf8'));
+  const ct = Buffer.concat([cipher.update(Buffer.from(JSON.stringify(value), 'utf8')), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `enc:v1:${iv.toString('base64')}:${tag.toString('base64')}:${ct.toString('base64')}`;
+}
 
 let seed = 20251126;
 const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
@@ -46,7 +62,10 @@ const people = [
 const employees = people.map(([firstName, lastName, department, position, salary, managerId], i) => {
   const _id = `EMP${pad(i + 1)}`;
   return {
-    _id, firstName, lastName, department, position, salary, managerId,
+    _id, firstName, lastName, department, position,
+    salary: encryptField(salary, `employees:${_id}:salary`),
+    _plainSalary: salary,
+    managerId,
     email: `${firstName}.${lastName}`.toLowerCase().replace(/\s+/g, '') + '@lunflow.test',
     phone: `+216 7${between(0, 9)} ${between(100, 999)} ${between(100, 999)}`,
     birthDate: new Date(Date.UTC(between(1970, 2000), between(0, 11), between(1, 28))),
@@ -57,16 +76,20 @@ const employees = people.map(([firstName, lastName, department, position, salary
     createdBy: SYSTEM, updatedBy: SYSTEM,
   };
 });
-reset('employees', employees);
+reset('employees', employees.map(({ _plainSalary, ...doc }) => doc));
 
-reset('contracts', employees.map((e, i) => ({
-  _id: `CTR${pad(i + 1)}`, employeeId: e._id,
-  type: i % 7 === 6 ? 'CDD' : (i === 22 ? 'STAGE' : 'CDI'),
-  startDate: e.hireDate, endDate: i % 7 === 6 ? daysAhead(between(60, 300)) : null,
-  baseSalary: e.salary, weeklyHours: 40, status: 'active',
-  notes: 'Synthetic contract — academic demonstration',
-  createdAt: e.createdAt, updatedAt: e.updatedAt, createdBy: SYSTEM, updatedBy: SYSTEM,
-})));
+reset('contracts', employees.map((e, i) => {
+  const _id = `CTR${pad(i + 1)}`;
+  return {
+    _id, employeeId: e._id,
+    type: i % 7 === 6 ? 'CDD' : (i === 22 ? 'STAGE' : 'CDI'),
+    startDate: e.hireDate, endDate: i % 7 === 6 ? daysAhead(between(60, 300)) : null,
+    baseSalary: encryptField(e._plainSalary, `contracts:${_id}:baseSalary`),
+    weeklyHours: 40, status: 'active',
+    notes: 'Synthetic contract — academic demonstration',
+    createdAt: e.createdAt, updatedAt: e.updatedAt, createdBy: SYSTEM, updatedBy: SYSTEM,
+  };
+}));
 
 const attendance = [];
 for (const e of employees) {
@@ -92,11 +115,16 @@ const payroll = [];
 for (const period of ['2026-08', '2026-09', '2026-10']) {
   for (const e of employees) {
     const bonuses = between(0, 4) * 50;
-    const gross = e.salary + bonuses;
+    const gross = e._plainSalary + bonuses;
     const deductions = Math.round(gross * 0.2);
+    const net = gross - deductions;
+    const _id = `PAY-${period.replace('-', '')}-${e._id}`;
     payroll.push({
-      _id: `PAY-${period.replace('-', '')}-${e._id}`, employeeId: e._id, period,
-      grossSalary: gross, bonuses, deductions, netSalary: gross - deductions,
+      _id, employeeId: e._id, period,
+      grossSalary: encryptField(gross, `payroll:${_id}:grossSalary`),
+      bonuses: encryptField(bonuses, `payroll:${_id}:bonuses`),
+      deductions: encryptField(deductions, `payroll:${_id}:deductions`),
+      netSalary: encryptField(net, `payroll:${_id}:netSalary`),
       status: 'paid', paidAt: new Date(`${period}-28T10:00:00Z`),
       createdAt: new Date(`${period}-25T10:00:00Z`), updatedAt: new Date(`${period}-28T10:00:00Z`),
       createdBy: SYSTEM, updatedBy: SYSTEM,
