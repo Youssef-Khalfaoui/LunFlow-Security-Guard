@@ -4,7 +4,8 @@ Enterprise data access control simulation with **MongoDB Native RBAC + TLS (`SCR
 
 ## Prerequisites
 
-- **Docker** & **Docker Compose**
+- **Git**
+- **Docker** & **Docker Compose** (ensure the Docker daemon is running before step 3)
 - **Node.js >= 20** & **npm**
 - **OpenSSL** (used by `scripts/generate-tls-certs.sh`)
 
@@ -12,38 +13,56 @@ Enterprise data access control simulation with **MongoDB Native RBAC + TLS (`SCR
 
 ## Step-by-Step Launch
 
-### 1. Install Dependencies
+### 1. Clone and Enter the Project Directory
 
 ```bash
-cd backend && npm install && cd ..
-cd frontend && npm install && cd ..
+git clone https://github.com/Youssef-Khalfaoui/LunFlow-Security-Guard.git
+cd LunFlow-Security-Guard
 ```
 
-### 2. Generate Secrets, TLS Certificates & Start MongoDB
+> Make sure you are inside the `LunFlow-Security-Guard` root folder before running the commands below.
+
+### 2. Install Dependencies
+
+From the project root (`LunFlow-Security-Guard`):
 
 ```bash
+(cd backend && npm install)
+(cd frontend && npm install)
+```
+
+### 3. Generate Secrets, TLS Certificates & Start MongoDB
+
+From the project root (`LunFlow-Security-Guard`):
+
+```bash
+chmod +x scripts/*.sh
 ./scripts/db-reset.sh
 ```
 
-This script generates `.env` (from `.env.example`), creates the local CA and MongoDB TLS certificates in `database/certs/`, starts the `lunflow-securedata-mongo` container on `127.0.0.1:27018`, and bootstraps all 21 collections/views, 35 indexes, 11 custom MongoDB roles, 12 least-privilege DB users, and synthetic seed data.
+This script generates `.env` (from `.env.example`), creates the local CA and MongoDB TLS certificates in `database/certs/`, starts the `lunflow-securedata-mongo` container on `127.0.0.1:27018`, and bootstraps all 21 collections/views, 35 indexes, 11 custom MongoDB roles, 12 least-privilege DB users, and synthetic seed data. Wait until it prints `MongoDB ready.`
 
-### 3. Start the Backend API
+### 4. Start the Backend API
 
-```bash
-cd backend && npm start
-```
-
-The API listens on `http://127.0.0.1:4001`.
-
-### 4. Start the Frontend UI
-
-In a second terminal:
+From the project root (`LunFlow-Security-Guard`), open **Terminal 1**:
 
 ```bash
-cd frontend && npm run dev
+cd backend
+npm start
 ```
 
-Open `http://127.0.0.1:5174` in your browser. Vite proxies `/api` requests to `http://127.0.0.1:4001`.
+Wait until it prints `Lunflow SecureData API listening on http://127.0.0.1:4001 (development)`.
+
+### 5. Start the Frontend UI
+
+From the project root (`LunFlow-Security-Guard`), open **Terminal 2**:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Open **`http://127.0.0.1:5174`** in your browser (keep Terminal 1 running; Vite proxies `/api` requests to `http://127.0.0.1:4001`).
 
 ---
 
